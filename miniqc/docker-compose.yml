@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7.2-alpine
+    container_name: quantum_redis
+    ports:
+      - "6379:6379"
+    volumes :
+      - ./redis_data:/data
+    networks:
+      - quantum_net
+  
+  mongo:
+    image: mongo:6.0 
+    container_name: quantum_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./mongo_data:/data/db 
+    networks:
+      - quantum_net
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: quantum_gateway
+    ports:
+      - "8080:5000"  # The Sole Point of Interaction with the User
+    environment:
+      - CONTROLLER_URL=http://quantum_controller:5001 
+      - MONGO_HOST=mongo
+    depends_on:
+      - redis
+      - mongo
+    networks:
+      - quantum_net
+
+  controller:
+    build: ./controller
+    container_name: quantum_controller
+    expose:
+      - "5001" 
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    networks:
+      - quantum_net
+
+  broker:
+    build: ./broker
+    container_name: quantum_broker
+    environment:
+      - REDIS_HOST=redis
+    depends_on:
+      - redis
+    networks:
+      - quantum_net
+
+  # Worker 1: IBMQ Athens (5 qubits)
+  quantum-node-1:
+    build: ./quantum-resource
+    container_name: quantum_node_athens
+    environment:
+      - REDIS_HOST=redis
+      - QUEUE_NAME=job_queue:QNode_1   
+      - BACKEND_NAME=athens           
+    depends_on:
+      - redis
+    networks:
+      - quantum_net
+
+  # Worker 2: IBMQ Jakarta (7 qubits)
+  quantum-node-2:
+    build: ./quantum-resource
+    container_name: quantum_node_jakarta
+    environment:
+      - REDIS_HOST=redis
+      - QUEUE_NAME=job_queue:QNode_2   
+      - BACKEND_NAME=jakarta          
+    depends_on:
+      - redis
+    networks:
+      - quantum_net
+
+  # Worker 3: IBMQ Burlington (5 qubits)
+  quantum-node-3:
+    build: ./quantum-resource
+    container_name: quantum_node_burlington
+    environment:
+      - REDIS_HOST=redis
+      - QUEUE_NAME=job_queue:QNode_3
+      - BACKEND_NAME=burlington
+    depends_on:
+      - redis
+    networks:
+      - quantum_net
+
+networks:
+  quantum_net:
+    driver: bridge

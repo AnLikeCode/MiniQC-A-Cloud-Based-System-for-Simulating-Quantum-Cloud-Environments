@@ -1,0 +1,8 @@
+qiskit==1.2.0
+qiskit-aer==0.17.1
+Flask==3.0.0
+redis==5.0.1
+gunicorn==21.2.0
+numpy==2.2.6
+openqasm3==0.5.0
+qiskit-qasm3-import==0.6.0

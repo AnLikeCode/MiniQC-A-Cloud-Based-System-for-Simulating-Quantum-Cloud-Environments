@@ -1,0 +1,10 @@
+ls
+db.simulation_results.deleteMany({})
+db.simulation_results.find().pretty()
+it
+db.simulation_results.find().pretty()
+it
+db.simulation_results.find().pretty()
+show collections
+use quantum_cloud_db
+show dbs

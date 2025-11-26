@@ -1,0 +1,7 @@
+qiskit==1.4.5
+qiskit-aer==0.17.1
+redis==5.0.1
+qiskit_ibm_runtime==0.41.0
+pymongo==4.6.0
+openqasm3==0.5.0
+qiskit-qasm3-import==0.6.0
